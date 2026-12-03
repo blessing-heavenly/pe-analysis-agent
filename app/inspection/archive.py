@@ -9,7 +9,7 @@ import shutil
 import uuid
 from pathlib import Path
 
-from app.analysis import identify, isolated
+from app.inspection import identify, isolated
 from app.services.storage import clean_filename, quarantine_path, storage_root
 
 MAX_NESTED = 3

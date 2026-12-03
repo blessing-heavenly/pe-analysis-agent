@@ -5,7 +5,7 @@ its own process with resource limits and an environment holding no secrets, so a
 parser crash or hang costs one tool call and never the worker. It must not import
 app.core.config.
 
-Usage: python -m app.analysis.isolated_entry {pe|yara|unzip} <file> [rules_dir | out_dir max_bytes]
+Usage: python -m app.inspection.isolated_entry {pe|yara|unzip} <file> [rules_dir | out_dir max_bytes]
 """
 
 import json

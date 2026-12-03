@@ -7,11 +7,11 @@ from datetime import UTC, datetime
 from langchain_core.callbacks import get_usage_metadata_callback
 from langgraph.checkpoint.postgres import PostgresSaver
 
-from app.agents.graph import build_pipeline
-from app.agents.llm import configure_tracing
 from app.core.config import settings
 from app.core.db import SyncSessionLocal
 from app.models import Analysis, AnalysisStatus
+from app.pipeline.graph import build_pipeline
+from app.pipeline.llm import configure_tracing
 from app.services.events import emit
 from app.services.storage import quarantine_path
 from app.workers.celery_app import celery_app

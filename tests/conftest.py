@@ -33,7 +33,7 @@ def isolated_environment(tmp_path, monkeypatch):
     async_client = fakeredis.aioredis.FakeRedis(server=server, decode_responses=True)
     monkeypatch.setattr("app.services.events.get_sync_redis", lambda: sync_client)
     monkeypatch.setattr("app.services.ratelimit.get_async_redis", lambda: async_client)
-    monkeypatch.setattr("app.api.routes.analyses.get_async_redis", lambda: async_client)
+    monkeypatch.setattr("app.api.routes.scans.get_async_redis", lambda: async_client)
     monkeypatch.setattr("app.api.routes.health.get_async_redis", lambda: async_client)
     return sync_client
 

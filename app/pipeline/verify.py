@@ -8,8 +8,8 @@ to unproven before scoring, so nothing unverified can raise the risk score.
 import hashlib
 from pathlib import Path
 
-from app.analysis import isolated
-from app.analysis.strings import MAX_SCAN_BYTES, literal_in_bytes
+from app.inspection import isolated
+from app.inspection.strings import MAX_SCAN_BYTES, literal_in_bytes
 
 
 def verify_facts(state: dict) -> tuple[dict[str, dict], list[dict], list[dict], dict]:

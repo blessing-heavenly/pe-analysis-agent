@@ -18,9 +18,9 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
 
-from app.agents.llm import get_llm
-from app.agents.prompts import AGENT_PROMPTS
 from app.core.config import settings
+from app.pipeline.llm import get_llm
+from app.pipeline.prompts import AGENT_PROMPTS
 from app.services.events import emit
 
 logger = logging.getLogger(__name__)

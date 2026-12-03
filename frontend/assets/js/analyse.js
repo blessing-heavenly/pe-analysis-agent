@@ -1,4 +1,4 @@
-/* PE Analysis Agent — Analyse workspace. Uploads to the backend and follows the five agents live. */
+/* PE Analysis Agent — Analyse workspace. Uploads to the backend and follows the pipeline live. */
 (function () {
   const { agents } = window.PeAgentData;
   const S = window.PeAgent;
@@ -396,7 +396,7 @@
     userMsg(q);
     const title = 'Explainability Agent';
     if (!current || !currentDone) {
-      infoCard('05', title, `<p style="margin:0">${current ? 'The agents are still working. Ask again when the verdict is in.' : 'Drop a sample first. I answer from the evidence the five agents collect, not from guesses.'}</p>`);
+      infoCard('05', title, `<p style="margin:0">${current ? 'The pipeline is still working. Ask again when the verdict is in.' : 'Drop a sample first. I answer from the evidence the pipeline collected, not from guesses.'}</p>`);
       return;
     }
     const el = infoCard('05', title, '<p style="margin:0;line-height:1.55"><span class="spinner"></span></p>');

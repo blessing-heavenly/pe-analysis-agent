@@ -16,8 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from app.analysis import isolated  # noqa: E402
-from app.analysis.isolated_entry import parse_pe_lief  # noqa: E402
+from app.inspection import isolated  # noqa: E402
+from app.inspection.isolated_entry import parse_pe_lief  # noqa: E402
 
 
 def parse_with_lief(path: Path) -> dict:

@@ -2,7 +2,7 @@
 
 import math
 
-from app.analysis.strings import is_benign_host
+from app.inspection.strings import is_benign_host
 
 MAX_CAPABILITY_NODES = 8
 MAX_EVIDENCE_NODES = 4

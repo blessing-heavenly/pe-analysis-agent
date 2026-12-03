@@ -63,7 +63,7 @@ def _footer(canvas, doc) -> None:
     canvas.saveState()
     canvas.setFont("Helvetica", 7.5)
     canvas.setFillColor(MUTED)
-    canvas.drawString(18 * mm, 10 * mm, "PE Analysis Agent · Autonomous Threat Intelligence Platform")
+    canvas.drawString(18 * mm, 10 * mm, "PE Analysis Agent · Static PE Analysis Platform")
     canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, f"Page {doc.page}")
     canvas.restoreState()
 

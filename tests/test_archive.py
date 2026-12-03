@@ -10,9 +10,9 @@ import zipfile
 import pyzipper
 from langchain_core.messages import AIMessage
 
-from app.agents.graph import build_pipeline
-from app.analysis import archive, capabilities, scoring
 from app.core.config import settings
+from app.inspection import archive, capabilities, scoring
+from app.pipeline.graph import build_pipeline
 from app.services.storage import quarantine_path, storage_root
 from tests.factory import build_pe
 
@@ -77,7 +77,7 @@ def test_malwarebazaar_style_zip_is_analysed_as_the_sample_inside():
 
 def test_hash_lookups_use_the_inner_sample_not_the_zip(monkeypatch):
     asked = []
-    monkeypatch.setattr("app.agents.tools.lookup_hash", lambda sha: asked.append(sha) or {
+    monkeypatch.setattr("app.pipeline.tools.lookup_hash", lambda sha: asked.append(sha) or {
         "virustotal": {"status": "found", "malicious": 60, "suspicious": 0, "label": "trojan.remcos/rat"},
         "otx": {"status": "unknown", "pulse_count": 0},
     })
@@ -239,8 +239,8 @@ def test_narrative_format_failure_is_retried(monkeypatch):
                 return Narrative(summary=[NarrativePoint(text="It can inject into other processes.", evidence_ids=["import:VirtualAllocEx"])])
             return RunnableLambda(respond)
 
-    monkeypatch.setattr("app.agents.loop.get_llm", lambda: Flaky())
-    monkeypatch.setattr("app.agents.graph.get_llm", lambda: Flaky())
+    monkeypatch.setattr("app.pipeline.loop.get_llm", lambda: Flaky())
+    monkeypatch.setattr("app.pipeline.graph.get_llm", lambda: Flaky())
     state = run(INJECTOR, "a.exe")
     assert len(calls) == 2
     assert state["narrative"]["source"] == "llm"

@@ -14,10 +14,10 @@ from langchain_core.runnables import RunnableLambda
 from langgraph.checkpoint.memory import MemorySaver
 from pypdf import PdfReader
 
-from app.agents.graph import build_pipeline
-from app.agents.verify import verify_facts
-from app.analysis.capabilities import RULES
 from app.core.config import settings
+from app.inspection.capabilities import RULES
+from app.pipeline.graph import build_pipeline
+from app.pipeline.verify import verify_facts
 from app.schemas.evidence import Hypothesis, HypothesisList, Narrative, NarrativePoint
 from app.services.events import stream_key
 from app.services.storage import quarantine_path
@@ -61,8 +61,8 @@ class ScriptedModel(BaseChatModel):
 
 
 def use_model(monkeypatch, model):
-    monkeypatch.setattr("app.agents.loop.get_llm", lambda: model)
-    monkeypatch.setattr("app.agents.graph.get_llm", lambda: model)
+    monkeypatch.setattr("app.pipeline.loop.get_llm", lambda: model)
+    monkeypatch.setattr("app.pipeline.graph.get_llm", lambda: model)
     monkeypatch.setattr(settings, "llm_api_key", type(settings.llm_api_key)("test-key"))
 
 

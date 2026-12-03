@@ -15,15 +15,15 @@ from typing import Annotated, Any, TypedDict
 from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.graph import END, START, StateGraph
 
-from app.agents import tools as T
-from app.agents.llm import get_llm
-from app.agents.loop import AgentSpec, run_agent
-from app.agents.prompts import AGENT_PROMPTS, untrusted
-from app.agents.verify import verify_facts
-from app.analysis import archive, scoring
-from app.reporting.evidence_graph import build_evidence_graph
-from app.reporting.graph_store import sync_and_match
-from app.reporting.pdf import render_pdf
+from app.inspection import archive, scoring
+from app.pipeline import tools as T
+from app.pipeline.llm import get_llm
+from app.pipeline.loop import AgentSpec, run_agent
+from app.pipeline.prompts import AGENT_PROMPTS, untrusted
+from app.pipeline.verify import verify_facts
+from app.reports.evidence_graph import build_evidence_graph
+from app.reports.graph_store import sync_and_match
+from app.reports.pdf import render_pdf
 from app.schemas.evidence import HypothesisList, Narrative
 from app.services.events import emit
 

@@ -1,5 +1,5 @@
-from app.analysis import capabilities, identify, isolated, scoring
-from app.analysis import strings as strs
+from app.inspection import capabilities, identify, isolated, scoring
+from app.inspection import strings as strs
 
 
 def test_identify_flags_executable_disguised_as_pdf(malicious_pe):
@@ -65,7 +65,7 @@ def test_parser_child_receives_no_secrets(monkeypatch):
         return Done()
 
     monkeypatch.setenv("LLM_API_KEY", "super-secret")
-    monkeypatch.setattr("app.analysis.isolated.subprocess.run", fake_run)
+    monkeypatch.setattr("app.inspection.isolated.subprocess.run", fake_run)
     isolated.parse_binary("x")
     assert set(captured["env"]) == {"PATH", "PYTHONPATH", "HOME"}
 

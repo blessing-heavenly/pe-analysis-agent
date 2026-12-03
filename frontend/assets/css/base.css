@@ -1,4 +1,4 @@
-/* PE Analysis Agent — design system. Orange on black. */
+/* PE Analysis Agent — design system. Mint on charcoal. */
 
 :root {
   color-scheme: dark;
@@ -37,26 +37,26 @@
   --app-bar-h: 56px;
 
   /* Colour */
-  --orange: #ff6a00;
-  --orange-bright: #ff8a2b;
-  --orange-hot: #ff3d0a;
-  --amber: #ffb020;
-  --peach: #ffd7b5;
+  --accent: #35e0a1;
+  --accent-bright: #6ef2c0;
+  --accent-hot: #ff5c6c;
+  --amber: #ffc861;
+  --peach: #c9ffee;
 
-  --bg: #000;
-  --surface: #000;
-  --surface-raised: #100b07;
-  --surface-3: #1b130c;
-  --on-surface: #fff5ea;
-  --on-surface-2: rgba(255, 245, 234, .68);
-  --on-surface-muted: rgba(255, 245, 234, .5);
-  --line: rgba(255, 190, 130, .12);
-  --line-strong: rgba(255, 190, 130, .24);
+  --bg: #06090b;
+  --surface: #06090b;
+  --surface-raised: #0b1114;
+  --surface-3: #121c20;
+  --on-surface: #e9f5f1;
+  --on-surface-2: rgba(233, 245, 241, .7);
+  --on-surface-muted: rgba(233, 245, 241, .48);
+  --line: rgba(120, 235, 200, .13);
+  --line-strong: rgba(120, 235, 200, .26);
 
-  /* Verdict colours: heat for danger, plain cream for clean. */
-  --signal: var(--orange-hot);
+  /* Verdict colours: coral for danger, mint for clean. */
+  --signal: var(--accent-hot);
   --signal-amber: var(--amber);
-  --signal-ok: var(--on-surface);
+  --signal-ok: var(--accent);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -74,13 +74,13 @@ a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 ul, ol { margin: 0; padding: 0; }
 img, svg, canvas { display: block; }
-::selection { background: var(--orange); color: #000; }
-:focus-visible { outline: 2px solid var(--orange-bright); outline-offset: 3px; border-radius: 4px; }
+::selection { background: var(--accent); color: #000; }
+:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 3px; border-radius: 4px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .skip-link {
   position: fixed; top: 10px; left: 50%; z-index: 100; transform: translate(-50%, -160%);
-  padding: 10px 18px; border-radius: var(--radius-pill); background: var(--orange); color: #000;
+  padding: 10px 18px; border-radius: var(--radius-pill); background: var(--accent); color: #000;
   transition: transform var(--dur-state) var(--ease-standard);
 }
 .skip-link:focus { transform: translate(-50%, 0); }
@@ -114,7 +114,7 @@ a.brand:hover .brand__mark { transform: rotate(90deg); }
   transition: color var(--dur-state) var(--ease-standard);
 }
 .nav-link:hover { color: var(--on-surface); }
-.nav-link[aria-current] { color: var(--orange-bright); }
+.nav-link[aria-current] { color: var(--accent-bright); }
 .head-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .head-menu { display: none; width: 40px; height: 40px; border-radius: 50%; place-items: center; border: 1px solid var(--line-strong); }
 .head-menu svg { width: 16px; height: 16px; }
@@ -128,7 +128,7 @@ a.brand:hover .brand__mark { transform: rotate(90deg); }
 }
 .menu-sheet.is-open { opacity: 1; visibility: visible; transform: none; }
 .menu-sheet a { padding: 12px 14px; border-radius: 12px; font-size: 1.125rem; }
-.menu-sheet a:hover { background: rgba(255, 106, 0, .12); }
+.menu-sheet a:hover { background: rgba(53, 224, 161, .12); }
 
 /* Standalone app shell: the logo and nothing else */
 .app-bar { position: fixed; inset: 0 0 auto; z-index: 40; height: var(--app-bar-h); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; pointer-events: none; }
@@ -139,15 +139,15 @@ a.brand:hover .brand__mark { transform: rotate(90deg); }
 /* Buttons */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px;
-  border-radius: var(--radius-pill); border: 1px solid var(--line-strong); background: rgba(255, 245, 234, .07);
+  border-radius: var(--radius-pill); border: 1px solid var(--line-strong); background: rgba(233, 245, 241, .07);
   font-size: 1rem; font-weight: 500; white-space: nowrap; color: var(--on-surface);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   transition: background-color var(--dur-state) ease-in-out, border-color var(--dur-state) ease-in-out, color var(--dur-state) ease-in-out, transform var(--dur-swap) var(--ease-standard);
 }
-.btn:hover { background: rgba(255, 245, 234, .15); border-color: rgba(255, 190, 130, .42); }
+.btn:hover { background: rgba(233, 245, 241, .15); border-color: rgba(120, 235, 200, .42); }
 .btn:active { transform: scale(.97); }
-.btn[data-emph="primary"] { background: var(--orange); border-color: var(--orange); color: #000; }
-.btn[data-emph="primary"]:hover { background: var(--orange-bright); border-color: var(--orange-bright); }
+.btn[data-emph="primary"] { background: var(--accent); border-color: var(--accent); color: #000; }
+.btn[data-emph="primary"]:hover { background: var(--accent-bright); border-color: var(--accent-bright); }
 .btn[data-size="sm"] { height: 36px; padding: 0 16px; font-size: .875rem; }
 .btn[data-size="lg"] { height: 60px; padding: 0 36px; font-size: 1.1875rem; }
 .btn:disabled { opacity: .5; cursor: progress; }
@@ -159,7 +159,7 @@ a.brand:hover .brand__mark { transform: rotate(90deg); }
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   transition: background-color var(--dur-state), border-color var(--dur-state), color var(--dur-state);
 }
-.round-btn:hover { background: var(--orange); border-color: var(--orange); color: #000; }
+.round-btn:hover { background: var(--accent); border-color: var(--accent); color: #000; }
 .round-btn svg { width: 16px; height: 16px; }
 
 /* Chips */
@@ -191,7 +191,7 @@ a.brand:hover .brand__mark { transform: rotate(90deg); }
   padding: 28px var(--page-gutter); font-size: var(--fs-label); color: var(--on-surface-muted);
 }
 .site-foot nav { display: flex; gap: 18px; flex-wrap: wrap; }
-.site-foot a:hover { color: var(--orange-bright); }
+.site-foot a:hover { color: var(--accent-bright); }
 
 @media (max-width: 1180px) {
   .site-nav { display: none; }

@@ -83,7 +83,7 @@ def check_sample(truth: dict, parsed: dict) -> list[dict]:
 
 
 def measure_parser(samples: list[dict]) -> list[dict]:
-    from app.analysis import isolated
+    from app.inspection import isolated
 
     results = []
     for sample in samples:
@@ -145,11 +145,11 @@ def measure_pipeline(samples: list[dict], base_url: str, email: str, password: s
         for sample in samples[:limit]:
             started = time.perf_counter()
             with sample["path"].open("rb") as handle:
-                response = client.post("/api/analyses", files={"file": (sample["path"].name, handle, "application/octet-stream")})
+                response = client.post("/api/scans", files={"file": (sample["path"].name, handle, "application/octet-stream")})
             response.raise_for_status()
             analysis_id = response.json()["id"]
             for _ in range(120):
-                detail = client.get(f"/api/analyses/{analysis_id}").json()
+                detail = client.get(f"/api/scans/{analysis_id}").json()
                 if detail["status"] in ("completed", "failed"):
                     break
                 time.sleep(1)

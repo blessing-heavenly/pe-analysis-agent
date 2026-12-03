@@ -9,11 +9,11 @@ from fastapi import APIRouter, FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.agents.llm import configure_tracing
-from app.api.routes import analyses, auth, health
+from app.api.routes import auth, health, scans
 from app.core.config import settings
 from app.core.logging import configure_logging
 from app.core.security import signing_key
+from app.pipeline.llm import configure_tracing
 
 logger = logging.getLogger("pe-analysis-agent.api")
 FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"
@@ -81,7 +81,7 @@ def create_app() -> FastAPI:
     api = APIRouter(prefix="/api")
     api.include_router(health.router)
     api.include_router(auth.router)
-    api.include_router(analyses.router)
+    api.include_router(scans.router)
     app.include_router(api)
 
     if FRONTEND_DIR.is_dir():

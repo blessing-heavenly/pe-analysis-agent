@@ -29,7 +29,7 @@ from app.services.storage import EmptyUpload, UploadTooLarge, clean_filename, sa
 from app.workers.tasks import run_analysis
 
 logger = logging.getLogger(__name__)
-router = APIRouter(prefix="/analyses", tags=["analyses"])
+router = APIRouter(prefix="/scans", tags=["scans"])
 
 STREAM_BLOCK_MS = 15_000
 

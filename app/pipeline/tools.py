@@ -17,12 +17,12 @@ from langchain_core.tools import tool
 from langgraph.prebuilt import InjectedState
 from pydantic import Field
 
-from app.agents.knowledge import get_retriever
-from app.agents.prompts import untrusted
-from app.analysis import capabilities as caps
-from app.analysis import identify, isolated, mitre
-from app.analysis import strings as strs
 from app.core.config import settings
+from app.inspection import capabilities as caps
+from app.inspection import identify, isolated, mitre
+from app.inspection import strings as strs
+from app.pipeline.knowledge import get_retriever
+from app.pipeline.prompts import untrusted
 from app.services.reputation import lookup_hash
 
 FLOSS_TIMEOUT_SECONDS = 180

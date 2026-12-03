@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How it Works | PE Analysis Agent</title>
-  <meta name="description" content="How PE Analysis Agent turns a file into explainable threat intelligence with five agents.">
+  <meta name="description" content="How PE Analysis Agent turns a binary into a verified verdict with an evidence trail.">
   <link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,10 +16,10 @@
   <main id="main">
     <section class="story-hero" data-ambient=".5,.3,.7,.4">
       <h1>
-        <span class="line-mask"><span>Every Sample</span></span>
-        <span class="line-mask"><span class="accent">Begins as Evidence</span></span>
+        <span class="line-mask"><span>A Binary In,</span></span>
+        <span class="line-mask"><span class="accent">An Audit Trail Out</span></span>
       </h1>
-      <p>Start with a file. PE Analysis Agent turns its bytes into a verdict you can explain.</p>
+      <p>Upload one file. You get a verdict, the evidence behind it, and the checks that produced it.</p>
     </section>
 
     <div class="story">
@@ -29,8 +29,8 @@
           <h2 data-lines><span class="line-mask"><span>Start with</span></span><span class="line-mask"><span class="muted">a Sample</span></span></h2>
         </div>
         <div class="chapter__body" data-reveal>
-          <p>An investigation usually starts with one suspicious file: an attachment, a dropped binary, something a user downloaded. Deciding whether it is dangerous, and why, is the first job.</p>
-          <p>PE Analysis Agent does that first pass for you and records how it reached its answer. You still own the decision, with the evidence in front of you.</p>
+          <p>A triage queue rarely starts with context. It starts with an attachment nobody recognises, and someone has to decide whether opening it is safe.</p>
+          <p>This tool runs that first pass and writes down why. You keep the decision; the report shows what was checked, what was found, and what stayed uncertain.</p>
         </div>
       </article>
 
@@ -40,8 +40,8 @@
           <h2 data-lines><span class="line-mask"><span>How PE Analysis</span></span><span class="line-mask"><span class="muted">Reads a File</span></span></h2>
         </div>
         <div class="chapter__body" data-reveal>
-          <p>Magic bytes reveal the real type, whatever the extension claims. Hashes fingerprint it. Strings, headers, section tables and import tables expose what the code is built to do, and packers or high entropy show what it is trying to hide.</p>
-          <p>The file is only ever read, never run. Native parsers work in a throwaway process with resource limits and no access to secrets, so a hostile file can only break one tool call.</p>
+          <p>Magic bytes settle what the file really is. Hashes give you a fingerprint. Section tables, imports and strings show what the binary is built to do, while high entropy and unusual sections show what it is trying to hide.</p>
+          <p>The file is read, never executed. pefile does the PE work; LIEF covers ELF, Mach-O and PEs pefile rejects. Both run in a separate process with resource limits and no secrets in its environment.</p>
         </div>
       </article>
 
@@ -54,7 +54,7 @@
           <div class="lib-table tech-table" role="table" aria-label="Tools used by the agents">
             <div class="lib-row lib-row--head" role="row"><span role="columnheader">Job</span><span role="columnheader">Tools</span><span role="columnheader">What it gives you</span></div>
             <div class="lib-row" role="row"><span role="cell">File identity</span><span role="cell" class="lib-row__family">Magic bytes, SHA-256, ssdeep</span><span role="cell" class="lib-row__family">Real type, fingerprints, disguise detection</span></div>
-            <div class="lib-row" role="row"><span role="cell">Structure</span><span role="cell" class="lib-row__family">LIEF</span><span role="cell" class="lib-row__family">Headers, sections, imports, exports, anomalies</span></div>
+            <div class="lib-row" role="row"><span role="cell">Structure</span><span role="cell" class="lib-row__family">pefile, LIEF fallback</span><span role="cell" class="lib-row__family">Headers, sections, imports, exports, anomalies</span></div>
             <div class="lib-row" role="row"><span role="cell">Strings</span><span role="cell" class="lib-row__family">String extraction, FLOSS (optional)</span><span role="cell" class="lib-row__family">URLs, IPs, domains, registry keys, hidden text</span></div>
             <div class="lib-row" role="row"><span role="cell">Patterns</span><span role="cell" class="lib-row__family">YARA, import hash</span><span role="cell" class="lib-row__family">Rule matches and shared structure</span></div>
             <div class="lib-row" role="row"><span role="cell">Threat context</span><span role="cell" class="lib-row__family">MITRE ATT&amp;CK, VirusTotal, OTX, internal notes</span><span role="cell" class="lib-row__family">Techniques, existing detections, reference notes</span></div>
@@ -66,9 +66,9 @@
 
     <section class="statement" aria-label="Statement">
       <p class="statement__text" data-lines>
-        <span class="line-mask"><span>Structured evidence,</span></span>
-        <span class="line-mask"><span>not a vague</span></span>
-        <span class="line-mask"><span>model output.</span></span>
+        <span class="line-mask"><span>Claims without evidence</span></span>
+        <span class="line-mask"><span>do not leave</span></span>
+        <span class="line-mask"><span>the pipeline.</span></span>
       </p>
     </section>
 
@@ -91,7 +91,7 @@
       <article class="chapter" id="agents">
         <div class="chapter__label">
           <span class="chapter__num">2.2</span>
-          <h2 data-lines><span class="line-mask"><span>Five Agents,</span></span><span class="line-mask"><span class="muted">In Order</span></span></h2>
+          <h2 data-lines><span class="line-mask"><span>Stages,</span></span><span class="line-mask"><span class="muted">In Order</span></span></h2>
         </div>
         <div class="chapter__body" data-reveal>
           <ol class="agent-list" id="agent-list"></ol>

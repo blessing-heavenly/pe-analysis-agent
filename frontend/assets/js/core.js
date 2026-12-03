@@ -17,7 +17,7 @@
     const id = 'markGrad' + (++markCount);
     return `<svg class="${cls || 'brand__mark'}" viewBox="52 160 349 346" aria-hidden="true">
       <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#fff3e0"/><stop offset=".42" stop-color="#ffb066"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs>
+        <stop offset="0" stop-color="#eafff7"/><stop offset=".42" stop-color="#7af0c6"/><stop offset="1" stop-color="#35e0a1"/></linearGradient></defs>
       <path fill="url(#${id})" fill-rule="evenodd" d="${MARK_PATH}"/></svg>`;
   }
   const lockup = `${markSVG()}<span class="brand__word">PE Analysis Agent</span>`;

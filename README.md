@@ -6,7 +6,7 @@ Samples are never executed. Nothing is uploaded to a third party except the SHA-
 
 ## How it works
 
-The pipeline is a LangGraph `StateGraph` (`app/agents/graph.py`). It always runs these steps in order:
+The pipeline is a LangGraph `StateGraph` (`app/pipeline/graph.py`). It always runs these steps in order:
 
 | Step | What it does |
 |---|---|
@@ -19,13 +19,13 @@ The pipeline is a LangGraph `StateGraph` (`app/agents/graph.py`). It always runs
 | narrate | Writes the summary from verified facts only |
 | publish | Scores, stores the report, generates the PDF and the evidence graph |
 
-Triage, evidence, behaviour and context each run the same tool-calling loop (`app/agents/loop.py`): the model picks a tool, Pydantic validates the arguments, the tool runs, and the result is added to the evidence set. A few tools are mandatory, so a model that calls nothing still produces a usable report.
+Triage, evidence, behaviour and context each run the same tool-calling loop (`app/pipeline/loop.py`): the model picks a tool, Pydantic validates the arguments, the tool runs, and the result is added to the evidence set. A few tools are mandatory, so a model that calls nothing still produces a usable report.
 
 PE parsing uses pefile. LIEF is kept as the fallback for ELF, Mach-O and PE files pefile refuses to parse. YARA and the parsers run in a separate process with CPU, memory and wall-clock limits.
 
 ## What the LLM is and is not allowed to do
 
-- The verdict and risk score are computed by `app/analysis/scoring.py` from verified evidence. The model cannot change them.
+- The verdict and risk score are computed by `app/inspection/scoring.py` from verified evidence. The model cannot change them.
 - Every capability and technique must carry an evidence ID. The verify step removes anything whose evidence is missing.
 - The model cannot pass a file path to a tool; paths come from graph state.
 - Sample content is fenced before it reaches the prompt, and text that tries to instruct an AI analyst is recorded as a finding.
@@ -82,10 +82,10 @@ Caddy issues and renews the certificate. Postgres, Redis and Neo4j are published
 | Route | Purpose |
 |---|---|
 | `POST /api/auth/login` | Session cookie |
-| `POST /api/analyses` | Upload a file, returns an analysis ID |
-| `GET /api/analyses/{id}` | Status, verdict, evidence and trace |
-| `GET /api/analyses/{id}/report.pdf` | PDF report |
-| `GET /api/analyses` | Your own analyses only |
+| `POST /api/scans` | Upload a file, returns an analysis ID |
+| `GET /api/scans/{id}` | Status, verdict, evidence and trace |
+| `GET /api/scans/{id}/report.pdf` | PDF report |
+| `GET /api/scans` | Your own analyses only |
 | `GET /api/ready` | Configured integrations |
 
 Analyses run in a Celery worker, so uploads return immediately and the client polls for status.
@@ -93,12 +93,12 @@ Analyses run in a Celery worker, so uploads return immediately and the client po
 ## Repository layout
 
 ```
-app/agents/        LangGraph pipeline, tool loop, prompts, verification
-app/analysis/      pefile and LIEF parsing, YARA, capabilities, scoring
+app/pipeline/        LangGraph pipeline, tool loop, prompts, verification
+app/inspection/      pefile and LIEF parsing, YARA, capabilities, scoring
 app/api/           FastAPI routes
-app/reporting/     PDF report and evidence graph
+app/reports/     PDF report and evidence graph
 app/knowledge/     ATT&CK notes and threat notes read by the context agent
-app/analysis/rules YARA rules
+app/inspection/rules YARA rules
 frontend/          Static HTML, CSS and JavaScript served by Caddy
 scripts/           Benchmark scripts (see below)
 tests/             Pytest suite, no services required

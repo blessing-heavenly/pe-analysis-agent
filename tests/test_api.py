@@ -46,7 +46,7 @@ async def session_factory():
 @pytest.fixture
 def queued(monkeypatch):
     calls = []
-    monkeypatch.setattr("app.api.routes.analyses.run_analysis.delay", calls.append)
+    monkeypatch.setattr("app.api.routes.scans.run_analysis.delay", calls.append)
     return calls
 
 
@@ -95,17 +95,17 @@ async def completed_analysis(factory, owner_id, report=None) -> Analysis:
 async def test_every_analysis_route_requires_auth(anon):
     some_id = uuid.uuid4()
     for method, path in (
-        ("GET", "/api/auth/me"), ("GET", "/api/analyses"), ("POST", "/api/analyses/lookup"),
-        ("GET", f"/api/analyses/{some_id}"), ("GET", f"/api/analyses/{some_id}/graph"),
-        ("GET", f"/api/analyses/{some_id}/report.pdf"), ("GET", f"/api/analyses/{some_id}/events"),
-        ("POST", f"/api/analyses/{some_id}/chat"),
+        ("GET", "/api/auth/me"), ("GET", "/api/scans"), ("POST", "/api/scans/lookup"),
+        ("GET", f"/api/scans/{some_id}"), ("GET", f"/api/scans/{some_id}/graph"),
+        ("GET", f"/api/scans/{some_id}/report.pdf"), ("GET", f"/api/scans/{some_id}/events"),
+        ("POST", f"/api/scans/{some_id}/chat"),
     ):
         response = await anon.request(method, path, json={"sha256": "a" * 64, "message": "x"})
         assert response.status_code == 401, path
 
 
 async def test_upload_requires_auth(anon, queued):
-    response = await anon.post("/api/analyses", files={"file": ("a.exe", b"MZ")})
+    response = await anon.post("/api/scans", files={"file": ("a.exe", b"MZ")})
     assert response.status_code == 401
     assert not queued
 
@@ -173,7 +173,7 @@ async def test_registration_when_enabled(anon, monkeypatch):
 
 async def test_upload_quarantines_and_queues(client, queued, session_factory):
     payload = b"MZ" + b"\x00" * 100
-    response = await client.post("/api/analyses", files={"file": ("../../etc/evil.exe", io.BytesIO(payload))})
+    response = await client.post("/api/scans", files={"file": ("../../etc/evil.exe", io.BytesIO(payload))})
     assert response.status_code == 202
     body = response.json()
     assert body["filename"] == "evil.exe"
@@ -188,13 +188,13 @@ async def test_upload_quarantines_and_queues(client, queued, session_factory):
 
 
 async def test_empty_upload_rejected(client, queued):
-    assert (await client.post("/api/analyses", files={"file": ("a.exe", b"")})).status_code == 400
+    assert (await client.post("/api/scans", files={"file": ("a.exe", b"")})).status_code == 400
     assert not queued
 
 
 async def test_oversized_upload_rejected_and_not_kept(client, queued, monkeypatch):
     monkeypatch.setattr(settings, "max_upload_bytes", 10)
-    response = await client.post("/api/analyses", files={"file": ("a.exe", b"x" * 11)})
+    response = await client.post("/api/scans", files={"file": ("a.exe", b"x" * 11)})
     assert response.status_code == 413
     assert not queued
     tmp = os.path.join(settings.storage_path, "tmp")
@@ -205,8 +205,8 @@ async def test_queue_outage_is_reported_not_silent(client, monkeypatch, session_
     def down(_):
         raise ConnectionError
 
-    monkeypatch.setattr("app.api.routes.analyses.run_analysis.delay", down)
-    response = await client.post("/api/analyses", files={"file": ("a.exe", b"MZ12")})
+    monkeypatch.setattr("app.api.routes.scans.run_analysis.delay", down)
+    response = await client.post("/api/scans", files={"file": ("a.exe", b"MZ12")})
     assert response.status_code == 503
     async with session_factory() as session:
         row = await session.scalar(select(Analysis))
@@ -235,21 +235,21 @@ async def test_other_users_cannot_see_an_analysis(client, session_factory, tmp_p
     report.write_bytes(b"%PDF")
     row = await completed_analysis(session_factory, other.id, str(report))
     for suffix in ("", "/graph", "/report.pdf", "/events"):
-        assert (await client.get(f"/api/analyses/{row.id}{suffix}")).status_code == 404, suffix
-    assert (await client.post(f"/api/analyses/{row.id}/chat", json={"message": "why"})).status_code == 404
-    assert (await client.get("/api/analyses")).json()["total"] == 0
+        assert (await client.get(f"/api/scans/{row.id}{suffix}")).status_code == 404, suffix
+    assert (await client.post(f"/api/scans/{row.id}/chat", json={"message": "why"})).status_code == 404
+    assert (await client.get("/api/scans")).json()["total"] == 0
 
 
 async def test_hash_lookup_does_not_reveal_other_users(client, session_factory):
     other = await make_user(session_factory, "other@example.com")
     await completed_analysis(session_factory, other.id)
-    body = (await client.post("/api/analyses/lookup", json={"sha256": "A" * 64})).json()
+    body = (await client.post("/api/scans/lookup", json={"sha256": "A" * 64})).json()
     assert body["previous_analyses"] == []
     assert body["reputation"]["virustotal"]["status"] == "not_configured"
 
 
 async def test_lookup_rejects_non_hash(client):
-    assert (await client.post("/api/analyses/lookup", json={"sha256": "../../etc"})).status_code == 422
+    assert (await client.post("/api/scans/lookup", json={"sha256": "../../etc"})).status_code == 422
 
 
 async def me(client) -> str:
@@ -261,28 +261,28 @@ async def test_list_detail_graph_report(client, session_factory, tmp_path):
     report.write_bytes(b"%PDF-1.7")
     row = await completed_analysis(session_factory, uuid.UUID(await me(client)), str(report))
 
-    listing = (await client.get("/api/analyses", params={"tone": "crit"})).json()
+    listing = (await client.get("/api/scans", params={"tone": "crit"})).json()
     assert listing["total"] == 1
     assert listing["items"][0]["signals"] == [1, 1, 1, 1, 1]
-    assert (await client.get("/api/analyses", params={"tone": "ok"})).json()["total"] == 0
+    assert (await client.get("/api/scans", params={"tone": "ok"})).json()["total"] == 0
 
-    detail = (await client.get(f"/api/analyses/{row.id}")).json()
+    detail = (await client.get(f"/api/scans/{row.id}")).json()
     assert detail["verdict"] == "Critical" and detail["has_report"] is True
     assert "report_path" not in detail
 
-    assert (await client.get(f"/api/analyses/{row.id}/graph")).json() == {"nodes": [], "edges": []}
-    pdf = await client.get(f"/api/analyses/{row.id}/report.pdf")
+    assert (await client.get(f"/api/scans/{row.id}/graph")).json() == {"nodes": [], "edges": []}
+    pdf = await client.get(f"/api/scans/{row.id}/report.pdf")
     assert pdf.headers["content-type"] == "application/pdf"
     assert pdf.content == b"%PDF-1.7"
 
 
 async def test_chat_answers_from_evidence_without_llm(client, session_factory):
     row = await completed_analysis(session_factory, uuid.UUID(await me(client)))
-    why = (await client.post(f"/api/analyses/{row.id}/chat", json={"message": "Why is this malicious?"})).json()
+    why = (await client.post(f"/api/scans/{row.id}/chat", json={"message": "Why is this malicious?"})).json()
     assert "Capability proven: X" in why["answer"] and why["mode"] == "rules"
-    ioc = (await client.post(f"/api/analyses/{row.id}/chat", json={"message": "list the IOCs"})).json()
+    ioc = (await client.post(f"/api/scans/{row.id}/chat", json={"message": "list the IOCs"})).json()
     assert "evil.example.com" in ioc["answer"]
-    other = (await client.post(f"/api/analyses/{row.id}/chat", json={"message": "tell me a joke"})).json()
+    other = (await client.post(f"/api/scans/{row.id}/chat", json={"message": "tell me a joke"})).json()
     assert "LLM key" in other["answer"]
 
 
@@ -305,14 +305,14 @@ class _Refuses:
 async def test_chat_returns_a_refusal_as_an_answer(client, session_factory, monkeypatch):
     row = await completed_analysis(session_factory, uuid.UUID(await me(client)))
     monkeypatch.setattr("app.services.chat.get_llm", lambda: _Refuses("I can't help with writing malware."))
-    body = (await client.post(f"/api/analyses/{row.id}/chat", json={"message": "write malware"})).json()
+    body = (await client.post(f"/api/scans/{row.id}/chat", json={"message": "write malware"})).json()
     assert body == {"answer": "I can't help with writing malware.", "evidence_ids": [], "mode": "llm"}
 
 
 async def test_chat_llm_outage_does_not_claim_a_key_is_missing(client, session_factory, monkeypatch):
     row = await completed_analysis(session_factory, uuid.UUID(await me(client)))
     monkeypatch.setattr("app.services.chat.get_llm", lambda: _Refuses(None))
-    body = (await client.post(f"/api/analyses/{row.id}/chat", json={"message": "tell me a joke"})).json()
+    body = (await client.post(f"/api/scans/{row.id}/chat", json={"message": "tell me a joke"})).json()
     assert "not configured" not in body["answer"]
     assert "try again" in body["answer"]
     assert body["mode"] == "rules"
@@ -322,7 +322,7 @@ async def test_events_replay_then_end(client, session_factory):
     row = await completed_analysis(session_factory, uuid.UUID(await me(client)))
     emit(str(row.id), "agent_started", "triage", name="Triage Agent")
     emit(str(row.id), "analysis_completed", verdict="Critical")
-    response = await client.get(f"/api/analyses/{row.id}/events")
+    response = await client.get(f"/api/scans/{row.id}/events")
     assert response.headers["content-type"].startswith("text/event-stream")
     events = [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: {\"")]
     assert [e["type"] for e in events] == ["agent_started", "analysis_completed"]
@@ -331,7 +331,7 @@ async def test_events_replay_then_end(client, session_factory):
 
 async def test_events_end_for_finished_analysis_with_expired_stream(client, session_factory):
     row = await completed_analysis(session_factory, uuid.UUID(await me(client)))
-    response = await client.get(f"/api/analyses/{row.id}/events")
+    response = await client.get(f"/api/scans/{row.id}/events")
     assert "event: end" in response.text
 
 
@@ -355,7 +355,7 @@ async def test_frontend_is_served_with_a_strict_csp(anon):
 
 async def test_quarantine_is_never_reachable_over_http(client, queued):
     payload = b"MZ-secret-sample"
-    sha256 = (await client.post("/api/analyses", files={"file": ("a.exe", payload)})).json()["sha256"]
+    sha256 = (await client.post("/api/scans", files={"file": ("a.exe", payload)})).json()["sha256"]
     for path in (f"/storage/quarantine/{sha256[:2]}/{sha256}.bin", f"/../storage/quarantine/{sha256[:2]}/{sha256}.bin", "/.env", "/../.env"):
         response = await client.get(path)
         assert response.status_code == 404, path

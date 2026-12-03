@@ -1,6 +1,6 @@
 """The verdict is arithmetic over verified evidence. No LLM can change it."""
 
-from app.analysis.strings import is_benign_host
+from app.inspection.strings import is_benign_host
 
 VERDICTS = ((80, "Critical", "crit"), (50, "Malicious", "crit"), (20, "Suspicious", "warn"), (0, "Clean", "ok"))
 

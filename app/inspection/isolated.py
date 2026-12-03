@@ -14,7 +14,7 @@ MAX_OUTPUT_BYTES = 32 * 1024 * 1024
 
 
 def _run(*args: str) -> dict:
-    command = [sys.executable, "-m", "app.analysis.isolated_entry", *args, str(settings.parser_memory_mb)]
+    command = [sys.executable, "-m", "app.inspection.isolated_entry", *args, str(settings.parser_memory_mb)]
     # Only what Python needs: no API keys or database URLs reach the parser.
     env = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(PROJECT_ROOT), "HOME": "/tmp"}
     try:

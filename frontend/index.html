@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PE Analysis Agent | Autonomous Threat Intelligence</title>
-  <meta name="description" content="Five agents analyse a suspicious file without ever running it, then explain the verdict with evidence.">
+  <title>PE Analysis Agent | Static Malware Analysis</title>
+  <meta name="description" content="Upload a PE file and get a scored verdict, evidence links and a PDF report. Nothing is executed.">
   <link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +21,7 @@
       <div class="hero__shade" aria-hidden="true"></div>
       <h1 class="hero__word" id="hero-word">PE Analysis Agent</h1>
       <div class="hero__foot">
-        <p class="hero__sub">Your autonomous threat intelligence platform.</p>
+        <p class="hero__sub">Static PE analysis with a trace you can audit.</p>
         <a class="btn" data-emph="primary" data-size="lg" href="analyse.html">Analyse a Sample</a>
         <p class="hero__note">Static analysis only. Samples are never executed.</p>
         <a class="hero__chev" href="#overview" aria-label="Scroll to overview">
@@ -35,19 +35,19 @@
 
     <!-- Overview -->
     <section class="ov" id="overview" data-ambient=".5,.55,.6,.25">
-      <h2 class="xl ov__title" data-reveal>See every threat<br>in evidence</h2>
+      <h2 class="xl ov__title" data-reveal>Every verdict<br>has a paper trail</h2>
       <div class="frame" id="demo" data-reveal=".1"></div>
-      <p class="ov__cap" data-reveal>An example run. Drop a file and five agents work through it live, in front of you.</p>
+      <p class="ov__cap" data-reveal>A recorded run. Upload a file and watch the checks happen in order.</p>
     </section>
 
     <!-- Agents -->
     <section class="agents" id="agents" data-ambient=".5,.4,.72,.45">
       <div class="agents__head">
-        <h2 class="xl" data-reveal>Five Agents</h2>
-        <p class="lead" data-reveal=".05">PE Analysis Agent works like an analyst, one step at a time. Each agent has one job, and hands its evidence to the next.</p>
+        <h2 class="xl" data-reveal>How the Pipeline Works</h2>
+        <p class="lead" data-reveal=".05">Four tool-using stages feed a verification step. A stage can only pass on what the file itself supports.</p>
       </div>
       <div class="carousel" data-reveal=".1">
-        <div class="carousel__track" id="agent-track" tabindex="0" aria-label="The five agents"></div>
+        <div class="carousel__track" id="agent-track" tabindex="0" aria-label="Pipeline stages"></div>
         <button type="button" class="round-btn carousel__nav carousel__nav--prev" id="agent-prev" aria-label="Previous agent"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m10 3-5 5 5 5"/></svg></button>
         <button type="button" class="round-btn carousel__nav carousel__nav--next" id="agent-next" aria-label="Next agent"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m6 3 5 5-5 5"/></svg></button>
       </div>

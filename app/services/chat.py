@@ -6,9 +6,9 @@ import re
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
-from app.agents.llm import get_llm
-from app.agents.prompts import AGENT_PROMPTS, untrusted
 from app.models import Analysis
+from app.pipeline.llm import get_llm
+from app.pipeline.prompts import AGENT_PROMPTS, untrusted
 
 logger = logging.getLogger(__name__)
 

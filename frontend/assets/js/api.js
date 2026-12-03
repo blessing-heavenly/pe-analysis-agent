@@ -29,18 +29,18 @@ window.PeAgentAPI = (function () {
     me: () => request('/auth/me'),
     login: (email, password) => json('POST', '/auth/login', { email, password }),
     logout: () => request('/auth/logout', { method: 'POST' }),
-    list: (limit = 25) => request('/analyses?limit=' + limit),
-    get: (id) => request('/analyses/' + encodeURIComponent(id)),
-    graph: (id) => request('/analyses/' + encodeURIComponent(id) + '/graph'),
-    chat: (id, message) => json('POST', '/analyses/' + encodeURIComponent(id) + '/chat', { message }),
-    lookup: (sha256) => json('POST', '/analyses/lookup', { sha256 }),
+    list: (limit = 25) => request('/scans?limit=' + limit),
+    get: (id) => request('/scans/' + encodeURIComponent(id)),
+    graph: (id) => request('/scans/' + encodeURIComponent(id) + '/graph'),
+    chat: (id, message) => json('POST', '/scans/' + encodeURIComponent(id) + '/chat', { message }),
+    lookup: (sha256) => json('POST', '/scans/lookup', { sha256 }),
     upload(file) {
       const form = new FormData();
       form.append('file', file, file.name);
-      return request('/analyses', { method: 'POST', body: form });
+      return request('/scans', { method: 'POST', body: form });
     },
-    eventsUrl: (id) => '/api/analyses/' + encodeURIComponent(id) + '/events',
-    reportUrl: (id) => '/api/analyses/' + encodeURIComponent(id) + '/report.pdf',
+    eventsUrl: (id) => '/api/scans/' + encodeURIComponent(id) + '/events',
+    reportUrl: (id) => '/api/scans/' + encodeURIComponent(id) + '/report.pdf',
     loginUrl: (next) => 'login.html?next=' + encodeURIComponent(next || location.pathname.split('/').pop() + location.search),
   };
 })();

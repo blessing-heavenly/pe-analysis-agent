@@ -130,12 +130,12 @@ def run_agent(samples: list[dict], base_url: str, cookie: tuple[str, str], limit
         client.cookies.set(cookie[0], cookie[1])
         for sample in samples[:limit]:
             with sample["path"].open("rb") as handle:
-                response = client.post("/api/analyses", files={"file": (sample["path"].name, handle, "application/octet-stream")})
+                response = client.post("/api/scans", files={"file": (sample["path"].name, handle, "application/octet-stream")})
             response.raise_for_status()
             analysis_id = response.json()["id"]
             detail = {}
             for _ in range(180):
-                detail = client.get(f"/api/analyses/{analysis_id}").json()
+                detail = client.get(f"/api/scans/{analysis_id}").json()
                 if detail.get("status") in ("completed", "failed"):
                     break
                 time.sleep(1)
@@ -149,7 +149,7 @@ def real_samples(directory: str, count: int) -> list[dict]:
     """真实 PE 的真值来自独立解析器 LIEF，而不是构造参数。"""
     import lief
 
-    from app.analysis.isolated_entry import parse_pe_lief
+    from app.inspection.isolated_entry import parse_pe_lief
 
     paths = sorted(Path(directory).glob("*.dll"))[: count // 2] + sorted(Path(directory).glob("*.exe"))[: count // 2]
     samples = []
