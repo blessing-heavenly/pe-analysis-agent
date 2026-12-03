@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How it Works | PE Analysis Agent</title>
+  <meta name="description" content="How PE Analysis Agent turns a file into explainable threat intelligence with five agents.">
+  <link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="about" data-shell="site">
+  <main id="main">
+    <section class="story-hero" data-ambient=".5,.3,.7,.4">
+      <h1>
+        <span class="line-mask"><span>Every Sample</span></span>
+        <span class="line-mask"><span class="accent">Begins as Evidence</span></span>
+      </h1>
+      <p>Start with a file. PE Analysis Agent turns its bytes into a verdict you can explain.</p>
+    </section>
+
+    <div class="story">
+      <article class="chapter" data-ambient=".2,.5,.5,.25">
+        <div class="chapter__label">
+          <span class="chapter__num">1.1</span>
+          <h2 data-lines><span class="line-mask"><span>Start with</span></span><span class="line-mask"><span class="muted">a Sample</span></span></h2>
+        </div>
+        <div class="chapter__body" data-reveal>
+          <p>An investigation usually starts with one suspicious file: an attachment, a dropped binary, something a user downloaded. Deciding whether it is dangerous, and why, is the first job.</p>
+          <p>PE Analysis Agent does that first pass for you and records how it reached its answer. You still own the decision, with the evidence in front of you.</p>
+        </div>
+      </article>
+
+      <article class="chapter">
+        <div class="chapter__label">
+          <span class="chapter__num">1.2</span>
+          <h2 data-lines><span class="line-mask"><span>How PE Analysis</span></span><span class="line-mask"><span class="muted">Reads a File</span></span></h2>
+        </div>
+        <div class="chapter__body" data-reveal>
+          <p>Magic bytes reveal the real type, whatever the extension claims. Hashes fingerprint it. Strings, headers, section tables and import tables expose what the code is built to do, and packers or high entropy show what it is trying to hide.</p>
+          <p>The file is only ever read, never run. Native parsers work in a throwaway process with resource limits and no access to secrets, so a hostile file can only break one tool call.</p>
+        </div>
+      </article>
+
+      <article class="chapter">
+        <div class="chapter__label">
+          <span class="chapter__num">1.3</span>
+          <h2 data-lines><span class="line-mask"><span>The Tools</span></span><span class="line-mask"><span class="muted">Behind Each Agent</span></span></h2>
+        </div>
+        <div class="chapter__body" data-reveal>
+          <div class="lib-table tech-table" role="table" aria-label="Tools used by the agents">
+            <div class="lib-row lib-row--head" role="row"><span role="columnheader">Job</span><span role="columnheader">Tools</span><span role="columnheader">What it gives you</span></div>
+            <div class="lib-row" role="row"><span role="cell">File identity</span><span role="cell" class="lib-row__family">Magic bytes, SHA-256, ssdeep</span><span role="cell" class="lib-row__family">Real type, fingerprints, disguise detection</span></div>
+            <div class="lib-row" role="row"><span role="cell">Structure</span><span role="cell" class="lib-row__family">LIEF</span><span role="cell" class="lib-row__family">Headers, sections, imports, exports, anomalies</span></div>
+            <div class="lib-row" role="row"><span role="cell">Strings</span><span role="cell" class="lib-row__family">String extraction, FLOSS (optional)</span><span role="cell" class="lib-row__family">URLs, IPs, domains, registry keys, hidden text</span></div>
+            <div class="lib-row" role="row"><span role="cell">Patterns</span><span role="cell" class="lib-row__family">YARA, import hash</span><span role="cell" class="lib-row__family">Rule matches and shared structure</span></div>
+            <div class="lib-row" role="row"><span role="cell">Threat context</span><span role="cell" class="lib-row__family">MITRE ATT&amp;CK, VirusTotal, OTX, internal notes</span><span role="cell" class="lib-row__family">Techniques, existing detections, reference notes</span></div>
+            <div class="lib-row" role="row"><span role="cell">Publishing</span><span role="cell" class="lib-row__family">Neo4j, ReportLab</span><span role="cell" class="lib-row__family">Attack graph, related samples, PDF report</span></div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <section class="statement" aria-label="Statement">
+      <p class="statement__text" data-lines>
+        <span class="line-mask"><span>Structured evidence,</span></span>
+        <span class="line-mask"><span>not a vague</span></span>
+        <span class="line-mask"><span>model output.</span></span>
+      </p>
+    </section>
+
+    <div class="story">
+      <article class="chapter" data-ambient=".8,.5,.55,.3">
+        <div class="chapter__label">
+          <span class="chapter__num">2.1</span>
+          <h2 data-lines><span class="line-mask"><span>How an Agent</span></span><span class="line-mask"><span class="muted">Thinks</span></span></h2>
+        </div>
+        <div class="chapter__body" data-reveal>
+          <p>Every agent follows the same LangGraph loop. The model chooses a tool from the task and the evidence so far, the call is validated with Pydantic, and a parser runs on the quarantined file. Only the parser's structured output moves forward.</p>
+          <div class="flow">
+            <div class="flow__row"><span class="flow__node">LLM Agent</span><span class="flow__arrow"></span><span class="flow__text">Chooses an available tool from the task and evidence</span></div>
+            <div class="flow__row"><span class="flow__node flow__node--diamond">Tool Calling</span><span class="flow__arrow"></span><span class="flow__text">Validates input with Pydantic and runs the tool on the quarantined sample</span></div>
+            <div class="flow__row"><span class="flow__node">Structured Evidence</span><span class="flow__arrow"></span><span class="flow__text">Typed facts handed to the next agent</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="chapter" id="agents">
+        <div class="chapter__label">
+          <span class="chapter__num">2.2</span>
+          <h2 data-lines><span class="line-mask"><span>Five Agents,</span></span><span class="line-mask"><span class="muted">In Order</span></span></h2>
+        </div>
+        <div class="chapter__body" data-reveal>
+          <ol class="agent-list" id="agent-list"></ol>
+        </div>
+      </article>
+
+      <article class="chapter" data-ambient=".3,.6,.55,.3">
+        <div class="chapter__label">
+          <span class="chapter__num">3.1</span>
+          <h2 data-lines><span class="line-mask"><span>Built for</span></span><span class="line-mask"><span class="muted">Production</span></span></h2>
+        </div>
+        <div class="chapter__body" data-reveal>
+          <p>The platform runs as a conventional, observable backend. Requests pass through a reverse proxy to a FastAPI service, and heavy analysis runs in background workers.</p>
+          <div class="arch">
+            <div class="arch__step"><span>Client</span><span>Browser or another service</span></div>
+            <div class="arch__step"><span>Reverse Proxy</span><span>Caddy</span></div>
+            <div class="arch__step"><span>App Server</span><span>Uvicorn</span></div>
+            <div class="arch__step"><span>Web Framework</span><span>FastAPI + Pydantic</span></div>
+            <div class="arch__step"><span>Agent Pipeline</span><span>LangGraph + LangChain</span></div>
+          </div>
+          <div class="arch__grid">
+            <div class="arch__cell"><b>Database</b>PostgreSQL · SQLAlchemy · Alembic</div>
+            <div class="arch__cell"><b>Cache / Queue</b>Redis</div>
+            <div class="arch__cell"><b>Background Jobs</b>Celery</div>
+          </div>
+          <p style="margin-top:16px;font-size:var(--fs-label);color:var(--on-surface-muted)">Around everything: testing · Docker · CI · logging · security.</p>
+        </div>
+      </article>
+
+      <article class="chapter">
+        <div class="chapter__label">
+          <span class="chapter__num">3.2</span>
+          <h2 data-lines><span class="line-mask"><span>Take the Verdict</span></span><span class="line-mask"><span class="muted">into Your Report</span></span></h2>
+        </div>
+        <div class="chapter__body" data-reveal>
+          <p>The Explainability Agent verifies every fact once, then publishes an attack graph you can explore and a PDF you can hand to your team. Every explanation cites the evidence that supports it.</p>
+          <div class="about-cta">
+            <a class="btn" data-emph="primary" href="analyse.html">Analyse a Sample</a>
+            <a class="btn" href="report.html">See an Attack Graph</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer data-footer></footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/ambient.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/about.js"></script>
+</body>
+</html>

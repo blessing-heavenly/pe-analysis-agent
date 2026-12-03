@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+storage/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.DS_Store
+docker-compose.override.yml
+

@@ -1,0 +1,43 @@
+{
+  "generated_at": "2026-12-03T04:38:35.743900+00:00",
+  "parser": "pefile",
+  "extraction": {
+    "unpacked": {
+      "samples": 25,
+      "checks": 400,
+      "passed": 400,
+      "accuracy_pct": 100.0
+    },
+    "packed": {
+      "samples": 25,
+      "checks": 400,
+      "passed": 400,
+      "accuracy_pct": 100.0
+    },
+    "overall": {
+      "samples": 50,
+      "checks": 800,
+      "passed": 800,
+      "accuracy_pct": 100.0
+    },
+    "errors": [],
+    "parse_seconds": {
+      "mean": 0.1199,
+      "p50": 0.1139,
+      "p95": 0.1343
+    }
+  },
+  "pipeline": {
+    "samples": 10,
+    "seconds": {
+      "mean": 2.16,
+      "p50": 2.05
+    },
+    "verification": {
+      "checked": 193,
+      "verified": 193,
+      "rejected": 0,
+      "support_rate_pct": 100.0
+    }
+  }
+}

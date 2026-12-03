@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login | PE Analysis Agent</title>
+  <meta name="description" content="Sign in to PE Analysis Agent.">
+  <link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="login" data-shell="app" data-brand-href="index.html" data-no-lenis>
+  <main id="main" class="auth">
+    <form class="auth__card" id="login" novalidate>
+      <h1>Welcome back</h1>
+      <p>Sign in to your PE Analysis Agent workspace.</p>
+      <div class="field">
+        <label for="email">Work email</label>
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="analyst@company.com" required>
+        <span class="field__err" aria-live="polite"></span>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required minlength="8">
+        <span class="field__err" aria-live="polite"></span>
+      </div>
+      <div class="auth__row">
+        <a href="#" data-toast="Ask your administrator to reset your password">Forgot password?</a>
+      </div>
+      <button type="submit" class="btn" data-emph="primary" data-size="lg">Continue</button>
+      <p class="auth__foot">New to PE Analysis Agent? <a href="#" data-toast="Ask your administrator for an account">Request access</a></p>
+    </form>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="assets/js/ambient.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/login.js"></script>
+</body>
+</html>

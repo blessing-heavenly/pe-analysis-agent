@@ -1,0 +1,79 @@
+{
+  "generated_at": "2026-12-03T08:24:46.249564+00:00",
+  "baseline": {
+    "model": "qwen2.5:1.5b",
+    "samples": 8,
+    "claims": 16,
+    "supported": 15,
+    "hallucination_pct": 6.25,
+    "rows": [
+      {
+        "sample": "07409496-a423-4a3e-b620-2cfb01a9318d_HyperV-ComputeNetwork.dll",
+        "claims": 2,
+        "supported": 1,
+        "unsupported": [
+          {
+            "type": "entry_section",
+            "value": ".rdata"
+          }
+        ],
+        "hallucination_pct": 50.0
+      },
+      {
+        "sample": "BamSettingsClient.dll",
+        "claims": 2,
+        "supported": 2,
+        "unsupported": [],
+        "hallucination_pct": 0.0
+      },
+      {
+        "sample": "ChsStrokeDS.dll",
+        "claims": 2,
+        "supported": 2,
+        "unsupported": [],
+        "hallucination_pct": 0.0
+      },
+      {
+        "sample": "D3DCompiler_33.dll",
+        "claims": 2,
+        "supported": 2,
+        "unsupported": [],
+        "hallucination_pct": 0.0
+      },
+      {
+        "sample": "Defrag.exe",
+        "claims": 2,
+        "supported": 2,
+        "unsupported": [],
+        "hallucination_pct": 0.0
+      },
+      {
+        "sample": "EhStorAuthn.exe",
+        "claims": 2,
+        "supported": 2,
+        "unsupported": [],
+        "hallucination_pct": 0.0
+      },
+      {
+        "sample": "MDMAppInstaller.exe",
+        "claims": 2,
+        "supported": 2,
+        "unsupported": [],
+        "hallucination_pct": 0.0
+      },
+      {
+        "sample": "MicrosoftEdgeSH.exe",
+        "claims": 2,
+        "supported": 2,
+        "unsupported": [],
+        "hallucination_pct": 0.0
+      }
+    ]
+  },
+  "agent": {
+    "samples": 3,
+    "claims": 209,
+    "supported": 205,
+    "hallucination_pct": 1.91
+  }
+}

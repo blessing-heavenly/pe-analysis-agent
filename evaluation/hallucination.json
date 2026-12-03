@@ -1,0 +1,160 @@
+{
+  "generated_at": "2026-12-03T04:51:30.376035+00:00",
+  "baseline": {
+    "model": "qwen2.5:1.5b",
+    "samples": 10,
+    "claims": 35,
+    "supported": 19,
+    "hallucination_pct": 45.71,
+    "rows": [
+      {
+        "sample": "sample_00_clean.exe",
+        "claims": 7,
+        "supported": 6,
+        "unsupported": [
+          {
+            "type": "import",
+            "value": "KERNEL32.dll"
+          }
+        ],
+        "hallucination_pct": 14.29
+      },
+      {
+        "sample": "sample_01_packed.exe",
+        "claims": 2,
+        "supported": 0,
+        "unsupported": [
+          {
+            "type": "packed",
+            "value": "false"
+          },
+          {
+            "type": "entry_section",
+            "value": ".idata"
+          }
+        ],
+        "hallucination_pct": 100.0
+      },
+      {
+        "sample": "sample_02_clean.exe",
+        "claims": 9,
+        "supported": 6,
+        "unsupported": [
+          {
+            "type": "import",
+            "value": "powershell -enc SQBFAFgA"
+          },
+          {
+            "type": "import",
+            "value": "http://update-check.example.com/gate.php"
+          },
+          {
+            "type": "import",
+            "value": "KERNEL32.dll"
+          }
+        ],
+        "hallucination_pct": 33.33
+      },
+      {
+        "sample": "sample_03_packed.exe",
+        "claims": 2,
+        "supported": 0,
+        "unsupported": [
+          {
+            "type": "packed",
+            "value": "false"
+          },
+          {
+            "type": "entry_section",
+            "value": ".idata"
+          }
+        ],
+        "hallucination_pct": 100.0
+      },
+      {
+        "sample": "sample_04_clean.exe",
+        "claims": 3,
+        "supported": 1,
+        "unsupported": [
+          {
+            "type": "import",
+            "value": "KERNEL32.dll"
+          },
+          {
+            "type": "import",
+            "value": "ADVAPI32.dll"
+          }
+        ],
+        "hallucination_pct": 66.67
+      },
+      {
+        "sample": "sample_05_packed.exe",
+        "claims": 0,
+        "supported": 0,
+        "unsupported": [],
+        "hallucination_pct": 0.0
+      },
+      {
+        "sample": "sample_06_clean.exe",
+        "claims": 5,
+        "supported": 5,
+        "unsupported": [],
+        "hallucination_pct": 0.0
+      },
+      {
+        "sample": "sample_07_packed.exe",
+        "claims": 2,
+        "supported": 0,
+        "unsupported": [
+          {
+            "type": "packed",
+            "value": "false"
+          },
+          {
+            "type": "entry_section",
+            "value": ".idata"
+          }
+        ],
+        "hallucination_pct": 100.0
+      },
+      {
+        "sample": "sample_08_clean.exe",
+        "claims": 3,
+        "supported": 1,
+        "unsupported": [
+          {
+            "type": "import",
+            "value": "KERNEL32.dll"
+          },
+          {
+            "type": "import",
+            "value": "USER32.dll"
+          }
+        ],
+        "hallucination_pct": 66.67
+      },
+      {
+        "sample": "sample_09_packed.exe",
+        "claims": 2,
+        "supported": 0,
+        "unsupported": [
+          {
+            "type": "packed",
+            "value": "false"
+          },
+          {
+            "type": "entry_section",
+            "value": ".idata"
+          }
+        ],
+        "hallucination_pct": 100.0
+      }
+    ]
+  },
+  "agent": {
+    "samples": 3,
+    "claims": 24,
+    "supported": 24,
+    "hallucination_pct": 0.0
+  }
+}
