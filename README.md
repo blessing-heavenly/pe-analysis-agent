@@ -1,97 +1,132 @@
 # PE Analysis Agent
 
-Autonomous PE malware analysis platform. Upload a suspicious file and five agents analyse it statically, then produce a verdict, an evidence graph and a PDF report. Samples are never executed.
+A self-hosted static analyser for Windows PE files. You upload a binary, a LangGraph pipeline extracts features with native tools, an optional LLM decides what to inspect next, and the result is a scored verdict with evidence links, an execution trace and a PDF report.
 
-## Architecture
+Samples are never executed. Nothing is uploaded to a third party except the SHA-256 when you configure a reputation API.
 
-```
-Browser ─ Caddy ─ Uvicorn ─ FastAPI + Pydantic ─ service layer
-                                    │
-          PostgreSQL + SQLAlchemy + Alembic │ Redis │ Celery worker ─ LangGraph pipeline
-                                                                       │
-                                               LIEF · YARA · strings · Neo4j · VirusTotal · OTX
-```
+## How it works
 
-The pipeline is a LangGraph `StateGraph` in `app/agents/graph.py`:
+The pipeline is a LangGraph `StateGraph` (`app/agents/graph.py`). It always runs these steps in order:
 
-| Agent | Job | Tools |
-|---|---|---|
-| 1 Triage | Real file type, hashes, size | `identify_file_type`, `compute_file_hashes`, `check_file_size` |
-| 2 Evidence | Structured evidence | `parse_binary_metadata` (LIEF), `scan_yara_rules`, `extract_strings_and_iocs`, `decode_obfuscated_strings` (FLOSS, optional) |
-| 3 Behaviour Hypothesis | Capabilities proven by evidence | `correlate_capabilities`, `inspect_imports`, `search_strings` |
-| 4 Threat Context | ATT&CK, internal notes, reputation | `map_attack_techniques`, `search_threat_notes`, `lookup_hash_reputation` |
-| 5 Explainability & PDF | Verify every fact, score, explain, graph, PDF | `verify_facts`, Neo4j matching, reportlab + pypdf |
+| Step | What it does |
+|---|---|
+| unpack | Detects archives and unpacks one level in a scratch directory |
+| triage | File type, SHA-256, size |
+| evidence | pefile parsing, YARA, string and IOC extraction, optional FLOSS |
+| behaviour | Maps imports and strings to capabilities, each tied to evidence IDs |
+| context | ATT&CK mapping, local notes, optional hash reputation, optional Neo4j history |
+| verify | Re-checks every fact against the stored bytes and drops what it cannot prove |
+| narrate | Writes the summary from verified facts only |
+| publish | Scores, stores the report, generates the PDF and the evidence graph |
 
-Each of agents 1–4 is the same LangGraph loop (`app/agents/loop.py`): the LLM chooses tools, Pydantic validates the input, the tool runs, and evidence is collected. The LLM can investigate further but cannot skip a required tool.
+Triage, evidence, behaviour and context each run the same tool-calling loop (`app/agents/loop.py`): the model picks a tool, Pydantic validates the arguments, the tool runs, and the result is added to the evidence set. A few tools are mandatory, so a model that calls nothing still produces a usable report.
 
-## Trust model
+PE parsing uses pefile. LIEF is kept as the fallback for ELF, Mach-O and PE files pefile refuses to parse. YARA and the parsers run in a separate process with CPU, memory and wall-clock limits.
 
-- **The LLM never decides the verdict.** The risk score is arithmetic over verified evidence (`app/analysis/scoring.py`).
-- **Every claim cites evidence.** Agent 5 re-checks each fact against the quarantined bytes. A capability that loses its evidence is demoted, and uncited sentences are removed.
-- **File content is treated as hostile.** Strings reach the LLM inside a fence they cannot close, and text aimed at AI analysts is itself recorded as a finding.
-- **Tools cannot be pointed elsewhere.** The sample path comes from graph state, not from LLM arguments.
-- **Native parsers are isolated.** LIEF and YARA run in a throwaway process with resource limits and no secrets in its environment.
-- **Samples stay in quarantine.** They are read-only, content-addressed and never served back. Only the hash goes to VirusTotal and OTX.
-- **Analyses are private to their owner.** Graph matching is scoped the same way.
+## What the LLM is and is not allowed to do
 
-## Run it
+- The verdict and risk score are computed by `app/analysis/scoring.py` from verified evidence. The model cannot change them.
+- Every capability and technique must carry an evidence ID. The verify step removes anything whose evidence is missing.
+- The model cannot pass a file path to a tool; paths come from graph state.
+- Sample content is fenced before it reaches the prompt, and text that tries to instruct an AI analyst is recorded as a finding.
+- With no LLM key configured the pipeline still runs. It uses the required tools and rule-based explanations, and the result is labelled `deterministic`.
 
-Everything in Docker (site on http://localhost:8080):
+## Quick start
+
+Requires Docker and about 8 GB of RAM free.
 
 ```bash
-cp .env.example .env     # then set SECRET_KEY and NEO4J_PASSWORD
+cp .env.example .env      # fill in SECRET_KEY and NEO4J_PASSWORD
 docker compose up --build
-docker compose exec api python -m app.cli create-user you@company.com
+docker compose exec api python -m app.cli create-user you@example.com
 ```
 
-For development on the host (site on http://localhost:8020):
+Open http://localhost:8080. API docs are at http://localhost:8080/api/docs, and `GET /api/ready` reports which integrations are configured.
+
+To run the API on the host instead:
 
 ```bash
 docker compose up -d postgres redis neo4j
 uv sync
 uv run alembic upgrade head
-uv run python -m app.cli create-user you@company.com
+uv run python -m app.cli create-user you@example.com
 uv run celery -A app.workers.celery_app worker --loglevel=INFO --concurrency=2
 uv run uvicorn app.main:app --port 8020 --reload --reload-dir app
 ```
 
-API docs are at `/api/docs` outside production. `GET /api/ready` shows which integrations are configured.
+## Configuration
 
-### Deploy with HTTPS
+Everything except `SECRET_KEY` and `NEO4J_PASSWORD` is optional.
 
-On a server with ports 80 and 443 open and a domain pointing at it, set these in `.env`:
+| Variable | Purpose |
+|---|---|
+| `SECRET_KEY` | Signs session cookies. Generate with `openssl rand -hex 32`. |
+| `NEO4J_PASSWORD` | Password for the bundled Neo4j instance. |
+| `MAX_UPLOAD_BYTES` | Upload ceiling, 100 MB by default. |
+| `LLM_MODEL`, `LLM_API_KEY` | Any `provider:model` accepted by LangChain's `init_chat_model`. Blank key means deterministic mode. |
+| `LLM_BASE_URL` | OpenAI-compatible endpoint, for Ollama, vLLM or a gateway. |
+| `VIRUSTOTAL_API_KEY`, `OTX_API_KEY` | Hash lookups only. The sample is never uploaded. |
+| `LANGSMITH_TRACING`, `LANGSMITH_API_KEY` | Tracing. Prompts contain sample strings, so this is off by default. |
+| `SITE_ADDRESS`, `COOKIE_SECURE` | Set both when serving over HTTPS behind Caddy. |
 
-```bash
-SITE_ADDRESS=pe-analysis-agent.example.com
-COOKIE_SECURE=true
-```
-
-Then start the stack with the production override. Caddy gets and renews the certificate itself:
+For HTTPS on a server with ports 80 and 443 open:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
-docker compose exec api python -m app.cli create-user you@company.com
 ```
 
-The stack needs about 8 GB of RAM. Postgres, Redis and Neo4j only listen on the server itself, so keep every other port closed.
+Caddy issues and renews the certificate. Postgres, Redis and Neo4j are published only on loopback; keep the rest of the ports closed.
 
-## API keys
+## HTTP API
 
-All optional. Without them the pipeline still runs on its deterministic tools and rule-based explanations, and every result says which mode produced it.
-
-| Setting | What it turns on |
+| Route | Purpose |
 |---|---|
-| `LLM_MODEL`, `LLM_API_KEY` | Agents choose tools, investigate, write hypotheses and explanations, and answer free-form questions. `LLM_MODEL` is any `provider:model` for LangChain's `init_chat_model` (anthropic, groq, mistralai and openai are installed). |
-| `VIRUSTOTAL_API_KEY` | Detection counts and family labels for the hash |
-| `OTX_API_KEY` | AlienVault OTX threat pulses for the hash |
-| `LANGSMITH_TRACING`, `LANGSMITH_API_KEY` | LangSmith traces. These contain sample-derived strings. |
+| `POST /api/auth/login` | Session cookie |
+| `POST /api/analyses` | Upload a file, returns an analysis ID |
+| `GET /api/analyses/{id}` | Status, verdict, evidence and trace |
+| `GET /api/analyses/{id}/report.pdf` | PDF report |
+| `GET /api/analyses` | Your own analyses only |
+| `GET /api/ready` | Configured integrations |
 
-## Extending
+Analyses run in a Celery worker, so uploads return immediately and the client polls for status.
 
-- **YARA rules:** add `.yar` files to `app/analysis/rules/`. A `family` meta field attributes a family. The starter rules detect techniques, not specific families, so family names only appear once you add rules or a VirusTotal key.
-- **Threat notes:** add `## Heading` sections to `.md` files in `app/knowledge/`.
-- **Capabilities:** add a `Rule` to `app/analysis/capabilities.py`.
-- **FLOSS:** install it on the worker so `floss` is on the `PATH`; the Evidence Agent can then decode hidden strings.
+## Repository layout
+
+```
+app/agents/        LangGraph pipeline, tool loop, prompts, verification
+app/analysis/      pefile and LIEF parsing, YARA, capabilities, scoring
+app/api/           FastAPI routes
+app/reporting/     PDF report and evidence graph
+app/knowledge/     ATT&CK notes and threat notes read by the context agent
+app/analysis/rules YARA rules
+frontend/          Static HTML, CSS and JavaScript served by Caddy
+scripts/           Benchmark scripts (see below)
+tests/             Pytest suite, no services required
+```
+
+## Evaluation scripts
+
+Three scripts produce the numbers used to check this project. They are not part of the running service.
+
+```bash
+# 50 constructed PE files with known ground truth
+uv run python -m scripts.evaluate --samples 50
+
+# 50 real Windows PE files, pefile cross-checked against LIEF
+uv run python -m scripts.evaluate_real --source /samples --samples 50
+
+# Pure-prompt baseline vs the pipeline, both checked against ground truth
+uv run python -m scripts.hallucination_eval --samples 8 --real-dir /samples \
+    --base-url http://host.docker.internal:11435/v1
+```
+
+Results measured on this machine:
+
+- Real files: 900 field checks across 50 binaries, all matching LIEF. Mean pefile parse time 0.19 s. End-to-end analysis without an LLM: 2–4 s per sample.
+- Constructed files: about 45% of the pure-prompt feature claims were unsupported by the sample; the pipeline's structured output had none.
+- Real files: the ungrounded rate was 6.25% of 16 baseline claims versus 1.91% of 209 pipeline claims. The baseline abstains on most benign files, so this comparison is weak and should not be read as a model-quality benchmark.
+
+The reports are written to `evaluation/` as JSON.
 
 ## Tests
 
@@ -100,4 +135,12 @@ uv run pytest
 uv run ruff check app tests
 ```
 
-The tests need no services. They use synthetic, non-functional PE files, and a scripted model stands in for a hostile LLM.
+The suite needs no database or queue. It uses generated, non-functional PE files, and a scripted chat model stands in for the LLM.
+
+## Limits
+
+- Static analysis only. Packed, obfuscated or script-based samples can produce an incomplete picture; the report says so when evidence is thin.
+- The bundled YARA rules describe generic techniques. Family names appear only after you add rules or configure VirusTotal.
+- One level of archive unpacking. Nested archives are reported, not followed.
+- The UI and the API are single-tenant in practice: accounts are created from the CLI, and registration is off unless you enable it.
+- Neo4j matching is optional. Leave `NEO4J_URI` blank to skip it.
